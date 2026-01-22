@@ -3,7 +3,53 @@
 @{
     ViewData["Title"] = "Home page";
 }
+<head>
+    <style>
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-family: Arial, sans-serif;
+}
 
+th, td {
+    border: 1px solid #ccc;
+    padding: 12px 20px;  /* increased padding for spacing */
+    text-align: left;
+}
+
+th {
+    background-color: #007ACC; /* UnionWare-blue style */
+    color: white;
+}
+
+tr:nth-child(even) {
+    background-color: #f2f2f2;  /* subtle row shading */
+}
+
+tr:hover {
+    background-color: #e0f0ff;  /* hover effect for demo */
+}
+
+input, button {
+    margin: 5px 10px 5px 0;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+button {
+    background-color: #007ACC;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #005a99;
+}
+</style>
+
+</head>
 <h3>Add Member</h3>
 
 <input id="name" placeholder="Full Name" />
@@ -29,6 +75,10 @@
     <tbody></tbody>
 </table>
 
+<h3>Activity Log</h3>
+<div id="log" style="border:1px solid #ccc; padding:10px; max-height:150px; overflow-y:auto;"></div>
+
+
 <script>
 function loadMembers() {
     $('#members tbody').empty();
@@ -47,14 +97,14 @@ function loadMembers() {
 
 $(function () {
     loadMembers();
-
+console.log("live");
     $('#add').click(function () {
         const member = {
             fullName: $('#name').val(),
             unionLocal: $('#local').val(),
             isActive: $('#active').is(':checked')
         };
-
+console.log($('#name').val());
         $.ajax({
             url: '/Members',
             method: 'POST',
@@ -65,6 +115,10 @@ $(function () {
                 $('#local').val('');
                 $('#active').prop('checked', true);
                 loadMembers();
+
+               
+                $('#log').append(`<div>Added member ${member.fullName} to ${member.unionLocal} at ${new Date().toLocaleTimeString()}</div>`);
+    
             }
         });
     });

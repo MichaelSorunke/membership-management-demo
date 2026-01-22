@@ -9,15 +9,18 @@ namespace UnionWareDemo.Controllers;
 public class MembersController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly ILogger<MembersController> _logger;
 
-    public MembersController(AppDbContext db)
+    public MembersController(AppDbContext db, ILogger<MembersController> logger)
     {
         _db = db;
+        _logger = logger;
     }
 
     [HttpGet]
     public IActionResult Get()
     {
+        _logger.LogInformation("Fetching all members at {Time}", DateTime.UtcNow);
         return Ok(_db.Members.ToList());
     }
 
@@ -26,6 +29,7 @@ public class MembersController : ControllerBase
     {
         _db.Members.Add(member);
         _db.SaveChanges();
+        _logger.LogInformation("Added member {Name} to {Local} at {Time}", member.FullName, member.UnionLocal, DateTime.UtcNow);
         return Ok(member);
     }
 }
