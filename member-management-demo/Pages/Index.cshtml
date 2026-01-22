@@ -1,0 +1,74 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<h3>Add Member</h3>
+
+<input id="name" placeholder="Full Name" />
+<input id="local" placeholder="Union Local" />
+<label>
+    <input type="checkbox" id="active" checked /> Active
+</label>
+<button id="add">Add</button>
+
+<hr />
+
+
+<h2>Union Members</h2>
+
+<table id="members" border="1">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Local</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+function loadMembers() {
+    $('#members tbody').empty();
+    $.get('/Members', function (data) {
+        data.forEach(m => {
+            $('#members tbody').append(
+                `<tr>
+                    <td>${m.fullName}</td>
+                    <td>${m.unionLocal}</td>
+                    <td>${m.isActive ? 'Active' : 'Inactive'}</td>
+                </tr>`
+            );
+        });
+    });
+}
+
+$(function () {
+    loadMembers();
+
+    $('#add').click(function () {
+        const member = {
+            fullName: $('#name').val(),
+            unionLocal: $('#local').val(),
+            isActive: $('#active').is(':checked')
+        };
+
+        $.ajax({
+            url: '/Members',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(member),
+            success: function () {
+                $('#name').val('');
+                $('#local').val('');
+                $('#active').prop('checked', true);
+                loadMembers();
+            }
+        });
+    });
+});
+</script>
+
+
